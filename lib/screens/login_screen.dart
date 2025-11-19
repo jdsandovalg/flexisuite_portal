@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:flexisuite_portal/screens/main_screen.dart'; // Changed import
-import 'package:flexisuite_portal/models/app_state.dart'; // New import
+import 'package:provider/provider.dart';
+import 'package:flexisuite_portal/screens/main_screen.dart';
+import 'package:flexisuite_portal/models/app_state.dart';
+import 'package:flexisuite_portal/services/storage_service.dart';
+import 'package:flexisuite_portal/providers/i18n_provider.dart';
+import 'package:flexisuite_portal/services/notification_service.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -17,6 +21,8 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _isLoading = false;
 
   Future<void> _login() async {
+    final i18n = Provider.of<I18nProvider>(context, listen: false);
+    
     if (!_formKey.currentState!.validate()) return;
 
     setState(() {
@@ -36,72 +42,31 @@ class _LoginScreenState extends State<LoginScreen> {
       );
 
       if (mounted) {
-        // The result from RPC is the JSON object itself.
         final data = result as Map<String, dynamic>? ?? {};
 
-        if (data['success'] == true && data.containsKey('user') && data['user'] != null) {
-          // Login successful, parse and store user data
-            final user = UserModel.fromJson(data['user'] as Map<String, dynamic>);
-            // --- DEBUG: Imprime la URL de la foto en la consola para validar ---
-            print('>>>>>> DEBUG: URL de la foto desde el login: ${user.photoUrl}');
-            AppState.currentUser = user;
+        if (data['success'] == true && data.containsKey('profiles')) {
+          final profiles = List<Map<String, dynamic>>.from(data['profiles']);
 
-            // 1. Cargar parámetros a memoria al iniciar sesión
-            final paramsResponse = await Supabase.instance.client.rpc(
-              'manage_org_parameters',
-              params: {'p_action': 'list', 'p_org_id': user.organizationId},
-            );
-            if (paramsResponse is List) {
-              AppState.parameters = List<Map<String, dynamic>>.from(paramsResponse);
+          if (profiles.isEmpty) {
+            NotificationService.showWarning(i18n.t('login.errors.noProfiles'));
+          } else if (profiles.length == 1) {
+            await _proceedToLogin(profiles.first);
+          } else {
+            final selectedProfile = await _showProfileSelectionDialog(profiles);
+            if (selectedProfile != null) {
+              await _proceedToLogin(selectedProfile);
             }
-            if (mounted) {
-            }
-
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text('Bienvenido ${user.name}! Tu rol es ${user.role}.'),
-              ),
-            );
-            // Navigate to MainScreen and remove previous routes
-            Navigator.pushAndRemoveUntil(
-              context,
-              MaterialPageRoute(
-                builder: (context) => const MainScreen(),
-              ),
-              (route) => false,
-            );
+          }
         } else {
-          showDialog(
-            context: context,
-            builder: (context) => AlertDialog(
-              title: const Text('Error de inicio de sesión'),
-              content: SelectableText(data['message']?.toString() ?? 'Error desconocido'),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  autofocus: true, // <-- AQUÍ ESTÁ LA MAGIA
-                  child: const Text('OK'),
-                ),
-              ],
-            ),
+          NotificationService.showError(
+            data['message']?.toString() ?? i18n.t('login.errors.invalidCredentials')
           );
         }
       }
-    } catch (error) {
+   } catch (error) {
       if (mounted) {
-        showDialog(
-          context: context,
-          builder: (context) => AlertDialog(
-            title: const Text('Error inesperado'),
-            content: SelectableText(error.toString()),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(),
-                autofocus: true, // <-- Y AQUÍ TAMBIÉN
-                child: const Text('OK'),
-              ),
-            ],
-          ),
+        NotificationService.showError(
+          '${i18n.t('common.error')}: ${error.toString()}'
         );
       }
     } finally {
@@ -113,8 +78,156 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+  Future<void> _proceedToLogin(Map<String, dynamic> profileData) async {
+    final i18n = Provider.of<I18nProvider>(context, listen: false);
+    
+    try {
+      final user = UserModel.fromJson(profileData);
+      AppState.currentUser = user;
+
+      await StorageService.saveUser(profileData);
+
+      final paramsResponse = await Supabase.instance.client.rpc(
+        'manage_org_parameters',
+        params: {'p_action': 'list', 'p_org_id': user.organizationId},
+      );
+      if (paramsResponse is List) {
+        AppState.parameters = List<Map<String, dynamic>>.from(paramsResponse);
+        await StorageService.saveParameters(AppState.parameters);
+      }
+
+      if (!mounted) return;
+
+      NotificationService.showSuccess(
+        i18n.t('login.success.welcome', {'name': user.name})
+      );
+
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(builder: (context) => const MainScreen()),
+        (route) => false,
+      );
+    } catch (e) {
+      if (mounted) {
+        NotificationService.showError(
+          '${i18n.t('common.error')}: ${e.toString()}'
+        );
+      }
+    }
+  }
+
+  Future<Map<String, dynamic>?> _showProfileSelectionDialog(List<Map<String, dynamic>> profiles) {
+    final i18n = Provider.of<I18nProvider>(context, listen: false);
+    
+    return showDialog<Map<String, dynamic>>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          title: Text(i18n.t('login.selectProfile')),
+          content: SizedBox(
+            width: 400,
+            child: ListView.builder(
+              shrinkWrap: true,
+              itemCount: profiles.length,
+              itemBuilder: (context, index) {
+                final profile = profiles[index];
+                final role = profile['role'] ?? 'N/A';
+                final orgName = profile['organization_name'] ?? i18n.t('login.organization');
+                final roleBorderColor = _getRoleBorderColor(role.toString());                
+                final roleCardColor = _getRoleCardColor(role.toString());
+
+                return Card(
+                  elevation: 2,
+                  margin: const EdgeInsets.symmetric(vertical: 8.0),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    side: BorderSide(color: roleBorderColor.withOpacity(0.5), width: 1.0),
+                  ),                  
+                  color: index.isEven ? roleCardColor : _getAlternateCardColor(role.toString()),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(8),
+                    onTap: () {
+                      Navigator.of(context).pop(profile);
+                    },
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border(
+                          left: BorderSide(
+                            color: roleBorderColor,
+                            width: 6.0,
+                          ),
+                        ),
+                      ),
+                      child: ListTile(
+                        title: Text(
+                          '${i18n.t('login.role')}: ${role.toString().toUpperCase()}',
+                          style: const TextStyle(fontWeight: FontWeight.bold)
+                        ),
+                        subtitle: Text(orgName, style: TextStyle(color: Colors.grey.shade700)),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Color _getAlternateCardColor(String role) {
+    switch (role.toLowerCase()) {
+      case 'resident':
+        return Colors.orange.shade50;
+      case 'security':
+        return Colors.yellow.shade50;
+      case 'admin':
+        return Colors.purple.shade50;
+      case 'owner':
+        return Colors.blue.shade50;
+      default:
+        return Colors.grey.shade100;
+    }
+  }
+  
+  Color _getRoleBorderColor(String role) {
+    switch (role.toLowerCase()) {
+      case 'resident':
+        return Colors.blue.shade700;
+      case 'security':
+        return Colors.green.shade700;
+      case 'admin':
+        return Colors.red.shade700;
+      case 'owner':
+        return Colors.purple.shade700;
+      default:
+        return Colors.grey.shade700;
+    }
+  }
+
+  Color _getRoleCardColor(String role) {
+    switch (role.toLowerCase()) {
+      case 'resident':
+        return Colors.blue.shade50;
+      case 'security':
+        return Colors.green.shade50;
+      case 'admin':
+        return Colors.red.shade50;
+      case 'owner':
+        return Colors.purple.shade50;
+      default:
+        return Colors.grey.shade50;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final i18n = Provider.of<I18nProvider>(context);
+    
     return Scaffold(
       body: Center(
         child: SingleChildScrollView(
@@ -126,19 +239,21 @@ class _LoginScreenState extends State<LoginScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  // Logo aquí
                   Image.asset(
                     'assets/logo.png',
-                    height: 100, // Ajusta el tamaño según sea necesario
+                    height: 100,
                   ),
-                  const SizedBox(height: 20), // Espacio entre el logo y el campo de correo electrónico
+                  const SizedBox(height: 20),
 
                   TextFormField(
                     controller: _emailController,
-                    decoration: const InputDecoration(labelText: 'Correo electrónico'),
+                    decoration: InputDecoration(
+                      labelText: i18n.t('login.email'),
+                      border: const OutlineInputBorder(),
+                    ),
                     validator: (value) {
                       if (value == null || value.isEmpty || !value.contains('@')) {
-                        return 'Ingrese un correo válido';
+                        return i18n.t('errors.validation.email');
                       }
                       return null;
                     },
@@ -146,7 +261,10 @@ class _LoginScreenState extends State<LoginScreen> {
                   const SizedBox(height: 20),
                   TextFormField(
                     controller: _passwordController,
-                    decoration: const InputDecoration(labelText: 'Contraseña'),
+                    decoration: InputDecoration(
+                      labelText: i18n.t('login.password'),
+                      border: const OutlineInputBorder(),
+                    ),
                     obscureText: true,
                     onEditingComplete: _isLoading ? null : _login,
                   ),
@@ -164,27 +282,52 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       child: _isLoading
                           ? const CircularProgressIndicator(color: Colors.white)
-                          : const Text("Ingresar"),
+                          : Text(i18n.t('login.button')),
                     ),
                   ),
                   const SizedBox(height: 20),
-                  // Row(
-                  //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  //   children: [
-                  //     TextButton(
-                  //       onPressed: () {
-                  //         // Aquí iría navegación a pantalla Crear Usuario
-                  //       },
-                  //       child: const Text("Crear Usuario"),
-                  //     ),
-                  //     TextButton(
-                  //       onPressed: () {
-                  //         // Aquí iría navegación a pantalla Olvidé mi Contraseña
-                  //       },
-                  //       child: const Text("Olvidé mi Contraseña"),
-                  //     ),
-                  //   ],
-                  // ),
+                  
+                  // Language Selector Minimalista
+                  if (i18n.supportedLocales.isNotEmpty)
+                    InkWell(
+                      onTap: () {
+                        final currentIndex = i18n.supportedLocales.indexWhere(
+                          (locale) => locale['code'] == i18n.locale
+                        );
+                        final nextIndex = (currentIndex + 1) % i18n.supportedLocales.length;
+                        final nextLocale = i18n.supportedLocales[nextIndex]['code'];
+                        if (nextLocale != null) {
+                          i18n.setLocale(nextLocale);
+                        }
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: Colors.grey.shade100,
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: Colors.grey.shade300),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.language, size: 18, color: Colors.grey),
+                            const SizedBox(width: 8),
+                            Text(
+                              _getLanguageEmoji(i18n.locale) + ' ' + 
+                              (i18n.supportedLocales.firstWhere(
+                                (l) => l['code'] == i18n.locale,
+                                orElse: () => {'nativeName': i18n.locale}
+                              )['nativeName'] ?? i18n.locale),
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: Colors.grey.shade700,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -192,5 +335,22 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
       ),
     );
+  }
+  
+  String _getLanguageEmoji(String langCode) {
+    switch (langCode) {
+      case 'es':
+        return '🇪🇸';
+      case 'en':
+        return '🇺🇸';
+      case 'fr':
+        return '🇫🇷';
+      case 'pt':
+        return '🇵🇹';
+      case 'de':
+        return '🇩🇪';
+      default:
+        return '🌐';
+    }
   }
 }

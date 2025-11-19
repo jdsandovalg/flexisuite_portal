@@ -1,0 +1,241 @@
+{
+  "_meta": {
+    "language": {
+      "code": "de",
+      "name": "German",
+      "nativeName": "Deutsch"
+    },
+    "version": "1.0.0"
+  },
+  "common": {
+    "accept": "Akzeptieren",
+    "cancel": "Abbrechen",
+    "save": "Speichern",
+    "delete": "Löschen",
+    "edit": "Bearbeiten",
+    "close": "Schließen",
+    "confirm": "Bestätigen",
+    "search": "Suchen",
+    "filter": "Filtern",
+    "loading": "Wird geladen...",
+    "error": "Fehler",
+    "success": "Erfolg",
+    "warning": "Warnung",
+    "info": "Information",
+    "yes": "Ja",
+    "no": "Nein",
+    "select": "Auswählen",
+    "selected": "Ausgewählt",
+    "actions": "Aktionen",
+    "details": "Details",
+    "status": "Status",
+    "date": "Datum",
+    "time": "Zeit",
+    "name": "Name",
+    "description": "Beschreibung",
+    "back": "Zurück",
+    "next": "Weiter",
+    "previous": "Zurück",
+    "finish": "Fertig",
+    "required": "Erforderlich"
+  },
+  "login": {
+    "title": "Anmeldung - FlexiSuite Portal",
+    "email": "E-Mail",
+    "password": "Passwort",
+    "button": "Anmelden",
+    "forgotPassword": "Passwort vergessen?",
+    "selectLanguage": "Sprache auswählen",
+    "errors": {
+      "invalidCredentials": "Ungültige Anmeldedaten",
+      "emptyFields": "Bitte füllen Sie alle Felder aus",
+      "serverError": "Serverfehler. Bitte versuchen Sie es später erneut",
+      "noProfiles": "Keine Profile für diesen Benutzer gefunden"
+    },
+    "success": {
+      "welcome": "Willkommen, {name}!"
+    },
+    "selectProfile": "Profil auswählen",
+    "role": "Rolle",
+    "organization": "Organisation"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "welcome": "Willkommen im FlexiSuite Portal",
+    "securityTokens": {
+      "title": "Sicherheitstoken",
+      "noTokens": "Keine aktiven Token",
+      "visitor": "Besucher",
+      "resident": "Bewohner",
+      "employee": "Mitarbeiter",
+      "vehicle": "Fahrzeug",
+      "registerEntry": "Eingang registrieren",
+      "tokenCode": "Code: {code}",
+      "validUntil": "Gültig bis: {date}",
+      "location": "Standort: {location}",
+      "errors": {
+        "loadFailed": "Fehler beim Laden der Token"
+      },
+      "success": {
+        "entryRegistered": "Eingang erfolgreich registriert"
+      }
+    }
+  },
+  "userApproval": {
+    "title": "Benutzer genehmigen",
+    "pendingUsers": "Ausstehende Benutzer",
+    "noPendingUsers": "Keine ausstehenden Benutzer zur Genehmigung",
+    "userName": "Name",
+    "userEmail": "E-Mail",
+    "approveButton": "Genehmigen",
+    "rejectButton": "Ablehnen",
+    "selectLocation": "Standort auswählen",
+    "locationDialog": {
+      "title": "Standort auswählen",
+      "searchPlaceholder": "Standort suchen...",
+      "noLocations": "Keine Standorte verfügbar",
+      "selected": "Ausgewählter Standort: {location}"
+    },
+    "errors": {
+      "loadFailed": "Fehler beim Laden ausstehender Benutzer",
+      "approveFailed": "Fehler beim Genehmigen des Benutzers",
+      "noLocationSelected": "Sie müssen einen Standort auswählen",
+      "rejectFailed": "Fehler beim Ablehnen des Benutzers"
+    },
+    "success": {
+      "userApproved": "Benutzer erfolgreich genehmigt",
+      "userRejected": "Benutzer abgelehnt"
+    }
+  },
+  "navigation": {
+    "home": "Startseite",
+    "dashboard": "Dashboard",
+    "security": "Sicherheit",
+    "users": "Benutzer",
+    "locations": "Standorte",
+    "reports": "Berichte",
+    "settings": "Einstellungen",
+    "logout": "Abmelden"
+  },
+  "errors": {
+    "network": "Verbindungsfehler. Überprüfen Sie Ihre Internetverbindung",
+    "unauthorized": "Sie haben keine Berechtigung für diese Aktion",
+    "sessionExpired": "Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an",
+    "unknown": "Ein unerwarteter Fehler ist aufgetreten",
+    "validation": {
+      "required": "Dieses Feld ist erforderlich",
+      "email": "Geben Sie eine gültige E-Mail-Adresse ein",
+      "minLength": "Mindestens {min} Zeichen",
+      "maxLength": "Maximal {max} Zeichen"
+    }
+  },
+  "messages": {
+    "confirmDelete": "Sind Sie sicher, dass Sie dieses Element löschen möchten?",
+    "unsavedChanges": "Sie haben nicht gespeicherte Änderungen. Möchten Sie fortfahren?",
+    "operationCancelled": "Vorgang abgebrochen",
+    "noDataAvailable": "Keine Daten verfügbar"
+  },
+  "features": {
+    "reportPayments": "Zahlungen melden",
+    "amenityReservations": "Einrichtungsreservierungen",
+    "organizationSetup": "Organisationsinitialisierungsmodul",
+    "commentIncidents": "Vorfälle kommentieren",
+    "systemNotifications": "Systembenachrichtigungen",
+    "userAssignment": "Organisationsnutzerzuweisung",
+    "adminDashboard": "Verwaltungs-Dashboard",
+    "closeTickets": "Tickets schließen",
+    "createToken": "Token erstellen",
+    "manageLocations": "Standortverwaltung",
+    "communityEvents": "Gemeinschaftsveranstaltungen",
+    "createIncident": "Vorfallsticket erstellen",
+    "validatePayments": "Bankzahlungen validieren",
+    "securityDashboard": "Sicherheits-Dashboard",
+    "residentApp": "Bewohner-Anwendung",
+    "customFeatures": "App-Funktionsanpassungen",
+    "barrierIntegration": "Fahrzeugschranken-Integration",
+    "adminPortal": "Verwaltungs-Webportal",
+    "remoteSupport": "Unbegrenzter technischer Remote-Support",
+    "gateApp": "Pförtner-Mobile-App",
+    "tokenAccess": "Event-Tokens",
+    "cameraIntegration": "Kamera-Integration",
+    "customBranding": "Markenanpassung",
+    "adFree": "Werbefrei",
+    "paymentHistory": "Zahlungsverlauf",
+    "ticketList": "Ticketliste",
+    "securityProfile": "Sicherheitsprofil",
+    "markTokenUsed": "Token als verwendet markieren",
+    "residentList": "Bewohnerliste",
+    "assignTickets": "Tickets zuweisen",
+    "adminTicketList": "Verwaltungstickets",
+    "manageTickets": "Vorfallsverwaltung",
+    "eventToken": "Event-Token",
+    "residentProfile": "Bewohnerprofil",
+    "adminProfile": "Administratorprofil",
+    "short": {
+      "payments": "Zahlungen",
+      "reservations": "Reservierungen",
+      "messages": "Nachrichten",
+      "accesses": "Zugriffe",
+      "events": "Veranstaltungen",
+      "incident": "Vorfall"
+    },
+    "modules": {
+      "payments": "Gebühren",
+      "amenities": "Einrichtungen",
+      "profile": "Profil",
+      "tickets": "Tickets",
+      "menu": "Menü",
+      "tokens": "Tokens",
+      "owner": "Eigentümer",
+      "communityEvents": "Gemeinschaftsveranstaltungen",
+      "dashboard": "Dashboard"
+    },
+    "locked": {
+      "amenityReservations": {
+        "title": "✨ Ihre Veranstaltung, Ihr Raum, Ihre App",
+        "body": "Stellen Sie sich vor, Sie reservieren den Saal für Ihren Geburtstag oder das Schwimmbad für ein Familientreffen und geben Ihren Gästen einen einzigartigen Token, der ihnen die Türen öffnet. Null Papierkram, null Komplikationen: alles über die App, mit intelligentem und organisiertem Zugang.",
+        "cta": "🔑 Ich möchte diesen Vorteil"
+      },
+      "notifications": {
+        "title": "🔔 Ihre Gemeinschaft, immer wachsam",
+        "body": "Erhalten Sie sofort wichtige Sicherheitshinweise, Vorfälle und Erinnerungen. Bleiben Sie informiert und handeln Sie rechtzeitig, um Ihr Zuhause und Ihre Familie zu schützen.",
+        "cta": "⚡ Benachrichtigungen prüfen"
+      },
+      "communityEvents": {
+        "title": "✨ Organisierte und unvergessliche Veranstaltungen!",
+        "body": "Planen und koordinieren Sie Aktivitäten: Versammlungen, Prozessionen, Sportturniere oder kulturelle Veranstaltungen. Weisen Sie Rollen zu, kontrollieren Sie die Anwesenheit mit digitalen Tokens und verfolgen Sie alles in Echtzeit.",
+        "cta": "🔑 Entdecken Sie, wie Sie beginnen können!"
+      }
+    }
+  },
+  "feeChargeGeneration": {
+    "title": "Gebührenabrechnungserstellung",
+    "activeAssignments": "Aktive Zuweisungen",
+    "searchPlaceholder": "Nach Bewohner, Standort oder Gebühr suchen...",
+    "noActiveAssignments": "Keine aktiven Zuweisungen",
+    "selectAssignmentToView": "Wählen Sie eine Zuweisung aus, um Details anzuzeigen",
+    "assignmentDetails": "Zuweisungsdetails",
+    "resident": "Bewohner",
+    "email": "E-Mail",
+    "location": "Standort",
+    "address": "Adresse",
+    "feeName": "Gebühr",
+    "amount": "Betrag",
+    "chargeDay": "Abrechnungstag",
+    "recurring": "Wiederkehrend",
+    "validFrom": "Gültig Ab",
+    "validTo": "Gültig Bis",
+    "notSpecified": "Nicht angegeben",
+    "indefinite": "Unbegrenzt",
+    "unknownLocation": "Unbekannter Standort",
+    "notAvailable": "Nicht verfügbar",
+    "generated": "Generiert",
+    "chargeAlreadyGenerated": "Die Abrechnung für diesen Monat wurde bereits erstellt",
+    "month": "Monat",
+    "selectMonth": "Monat auswählen",
+    "refresh": "Aktualisieren",
+    "generateCharges": "Abrechnungen Erstellen",
+    "generating": "Wird erstellt...",
+    "selectGenerationMonth": "Wählen Sie den Monat für die Abrechnungserstellung aus"
+  }
+}

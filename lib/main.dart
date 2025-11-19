@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:provider/provider.dart';
+import 'package:flexisuite_portal/providers/i18n_provider.dart';
+import 'package:flexisuite_portal/services/notification_service.dart';
 import 'package:flexisuite_portal/screens/splash_screen.dart';
 import 'package:flexisuite_portal/screens/login_screen.dart';
 import 'package:flexisuite_portal/screens/main_screen.dart'; // Import MainScreen
@@ -20,15 +23,23 @@ class FlexiSuiteApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'FlexiSuite',
-      initialRoute: '/',
-      routes: {
-        '/': (context) => const SplashScreen(),
-        '/login': (context) => const LoginScreen(),
-        '/menu': (context) => const MainScreen(),
-      },
+    return ChangeNotifierProvider(
+      create: (context) => I18nProvider()..init(),
+      child: Consumer<I18nProvider>(
+        builder: (context, i18n, child) {
+          return MaterialApp(
+            debugShowCheckedModeBanner: false,
+            title: 'FlexiSuite Portal',
+            scaffoldMessengerKey: NotificationService.scaffoldMessengerKey,
+            initialRoute: '/',
+            routes: {
+              '/': (context) => const SplashScreen(),
+              '/login': (context) => const LoginScreen(),
+              '/menu': (context) => const MainScreen(),
+            },
+          );
+        },
+      ),
     );
   }
 }

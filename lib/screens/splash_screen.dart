@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:flexisuite_portal/models/app_state.dart'; // Assuming this path
+import 'package:flexisuite_portal/models/app_state.dart';
+import 'package:flexisuite_portal/services/storage_service.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -13,54 +14,60 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    _redirect();
+    _checkSession();
   }
 
-  Future<void> _redirect() async {
-    await Future.delayed(Duration.zero); // Ensure widget is mounted
+  Future<void> _checkSession() async {
+    await Future.delayed(const Duration(milliseconds: 500));
 
-    Supabase.instance.client.auth.onAuthStateChange.listen((data) {
-      final AuthChangeEvent event = data.event;
-      final Session? session = data.session;
-      
-      // Si el usuario cierra sesión, lo mandamos al login.
-      if (event == AuthChangeEvent.signedOut) {
-        AppState.currentUser = null; // Clear current user on sign out
-        _navigateToLogin();
-      } 
-      // Si hay una sesión (ya sea por un nuevo login o una sesión existente), cargamos los datos.
-      else if (session != null) {
-        // Usamos una función anónima asíncrona para poder usar await.
-        () async {
-          try {
-            // Llamamos a la función que obtiene los datos del usuario.
-            // Es importante tener una función que, dado el ID de Supabase Auth, devuelva nuestros datos de la tabla 'users'.
-            // Por ahora, asumimos que el login ya guardó los datos en AppState, pero para persistencia, esto es clave.
-            // Si AppState.currentUser es nulo, deberíamos cargarlo aquí.
-            if (AppState.currentUser == null) {
-              // Este es el paso que faltaba: si hay sesión pero no datos de usuario, los cargamos.
-              // NOTA: Esto requiere una función RPC como 'get_user_profile_by_auth_id' que no existe aún.
-              // Por ahora, si hay sesión, asumimos que los datos ya están en AppState desde el último login.
-              // La solución real a largo plazo es implementar esa carga aquí.
-            }
-            
-            // Cargamos los parámetros de la organización.
-            final paramsResponse = await Supabase.instance.client.rpc(
-              'manage_org_parameters',
-              params: {'p_action': 'list', 'p_org_id': AppState.currentUser!.organizationId},
-            );
-            if (paramsResponse is List) {
-              AppState.parameters = List<Map<String, dynamic>>.from(paramsResponse);
-            }
-
-            _navigateToMenu();
-          } catch (e) { _navigateToLogin(); } // Si algo falla, al login.
-        }();
-      } else if (event == AuthChangeEvent.initialSession && session == null) {
-        // No initial session, navigate to login
-        _navigateToLogin();
+    // Verificar si hay una sesión guardada en localStorage
+    if (StorageService.hasSession()) {
+      try {
+        // Restaurar datos del usuario desde localStorage
+        final userData = StorageService.getUser();
+        if (userData != null) {
+          AppState.currentUser = UserModel.fromJson(userData);
+          
+          // Restaurar parámetros de la organización
+          final parameters = StorageService.getParameters();
+          if (parameters.isNotEmpty) {
+            AppState.parameters = parameters;
+          } else {
+            // Si no hay parámetros guardados, cargarlos desde la BD
+            await _loadOrganizationParameters();
+          }
+          
+          _navigateToMenu();
+          return;
+        }
+      } catch (e) {
+        print('Error restoring session: $e');
+        // Si hay error, limpiar localStorage y ir al login
+        await StorageService.clearAll();
       }
-    });
+    }
+    
+    // Si no hay sesión guardada, ir al login
+    _navigateToLogin();
+  }
+
+  Future<void> _loadOrganizationParameters() async {
+    try {
+      final paramsResponse = await Supabase.instance.client.rpc(
+        'manage_org_parameters',
+        params: {
+          'p_action': 'list',
+          'p_org_id': AppState.currentUser!.organizationId
+        },
+      );
+      if (paramsResponse is List) {
+        AppState.parameters = List<Map<String, dynamic>>.from(paramsResponse);
+        // Guardar en localStorage para próximas sesiones
+        await StorageService.saveParameters(AppState.parameters);
+      }
+    } catch (e) {
+      print('Error loading organization parameters: $e');
+    }
   }
 
   void _navigateToMenu() {

@@ -2,11 +2,14 @@ import 'package:flutter/material.dart';
 import 'dart:async';
 import 'package:intl/intl.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:provider/provider.dart';
 
 import '../models/app_state.dart';
+import '../providers/i18n_provider.dart';
+import '../services/notification_service.dart';
 
 class DashboardSecurityTokens extends StatefulWidget {
-  const DashboardSecurityTokens({Key? key}) : super(key: key);
+  const DashboardSecurityTokens({super.key});
 
   @override
   State<DashboardSecurityTokens> createState() =>
@@ -22,7 +25,11 @@ class _DashboardSecurityTokensState extends State<DashboardSecurityTokens> {
   late Timer _clockTimer;
   final _searchController = TextEditingController();
   final PageController _pageController = PageController();
-
+  Timer? _refreshTimer;
+  
+  // Constante para el tamaño de la fuente en las tarjetas.
+  static const double _cardFontSize = 14.0;
+  
   @override
   void initState() {
     super.initState();
@@ -36,8 +43,11 @@ class _DashboardSecurityTokensState extends State<DashboardSecurityTokens> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    // Cancelar timer anterior si existe
+    _refreshTimer?.cancel();
+    
     // Start the auto-refresh timer
-    Timer.periodic(const Duration(seconds: 10), (timer) {
+    _refreshTimer = Timer.periodic(const Duration(seconds: 10), (timer) {
       if (mounted) {
         _fetchTokens();
       } else {
@@ -64,24 +74,23 @@ class _DashboardSecurityTokensState extends State<DashboardSecurityTokens> {
     try {
       final response = await Supabase.instance.client.rpc(
         'get_tokens_dashboard',
-        params: {'p_organization_id': user.organizationId},
+        params: {
+          'p_organization_id': user.organizationId,
+        },
       );
 
       if (mounted) {
         setState(() {
           _tokens = response == null ? [] : List<dynamic>.from(response as List);
-          _searchQuery = ''; // Limpiamos el query del filtro
-          _searchController.clear(); // Limpiamos el texto del campo de búsqueda
-          _filteredTokens = List<dynamic>.from(_tokens); // Mostramos todos los tokens
+          _filteredTokens = _filterTokens(_searchQuery);
           _isLoading = false;
         });
       }
     } catch (error) {
       print('Error fetching tokens: $error');
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error al cargar los tokens: $error')),
-        );
+        final i18n = Provider.of<I18nProvider>(context, listen: false);
+        NotificationService.showError(i18n.t('dashboard.securityTokens.errors.loadFailed'));
         setState(() => _isLoading = false);
       }
     }
@@ -96,23 +105,23 @@ class _DashboardSecurityTokensState extends State<DashboardSecurityTokens> {
       await Supabase.instance.client.rpc(
         'consume_token',
         params: {
+          'p_accesses_to_consume': 1,
           'p_token_code': tokenCode,
-          'p_user_id': residentUserId, // ID del residente dueño del token
+          'p_user_id': residentUserId,
         },
       );
 
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Ingreso autorizado exitosamente.'),
-            backgroundColor: Colors.green,
-          ),
-        );
-        _fetchTokens(); // Refrescar la lista para ver el cambio de estado
+        final i18n = Provider.of<I18nProvider>(context, listen: false);
+        NotificationService.showSuccess(i18n.t('dashboard.securityTokens.success.entryRegistered'));
+        _fetchTokens();
       }
     } catch (error) {
       print('Error al consumir el token: $error');
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error al autorizar ingreso: $error')));
+      if (mounted) {
+        final i18n = Provider.of<I18nProvider>(context, listen: false);
+        NotificationService.showError('${i18n.t('common.error')}: $error');
+      }
     } finally {
       if (mounted) {
         setState(() {
@@ -135,19 +144,8 @@ class _DashboardSecurityTokensState extends State<DashboardSecurityTokens> {
   void _onSearchChanged(String query) {
     setState(() {
       _searchQuery = query;
-      _filteredTokens = _filterTokens(query);});}
-
-  String _getSemaforoColor(String? semaforo) {
-    switch (semaforo) {
-      case 'rojo':
-        return 'Rojo';
-      case 'amarillo':
-        return 'Amarillo';
-      case 'verde':
-        return 'Verde';
-      default:
-        return 'Desconocido';
-    }
+      _filteredTokens = _filterTokens(query);
+    });
   }
 
     Color _getCardColor(String? semaforo) {
@@ -163,76 +161,116 @@ class _DashboardSecurityTokensState extends State<DashboardSecurityTokens> {
     }
   }
 
+  // Función para obtener un color intenso basado en el semáforo,
+  // que se usará para el marco de la tarjeta y el borde izquierdo.
+  Color _getSemaforoAccentColor(String? semaforo) {
+    switch (semaforo) {
+      case 'rojo':
+        return Colors.red.shade700;
+      case 'amarillo':
+        return Colors.yellow.shade700;
+      case 'verde':
+        return Colors.green.shade700;
+      case 'gris': // Para tokens inactivos o desconocidos
+        return Colors.grey.shade700;
+      default:
+        return Colors.grey.shade700;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    final i18n = Provider.of<I18nProvider>(context);
+    
     return Scaffold(
-      body: Stack( // Usamos Stack para poner el logo de fondo
+      body: Stack(
         children: [
           Center(
             child: Opacity(
-              opacity: 0.1, // Opacidad del logo
+              opacity: 0.1,
               child: Image.asset('assets/logo.png', fit: BoxFit.contain),
             ),
           ),
           _isLoading
               ? const Center(child: CircularProgressIndicator())
               : _tokens.isEmpty
-                  ? const Center(child: Text('No hay tokens activos'))
+                  ? Center(child: Text(i18n.t('dashboard.securityTokens.noTokens')))
                   : Padding(
                       padding: const EdgeInsets.all(16.0),
                       child: Column(
                         children: [
                           Center(
                             child: ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 1000), // Limita el ancho de la barra superior
+                              constraints: const BoxConstraints(maxWidth: 1000),
                               child: Padding(
                                 padding: const EdgeInsets.symmetric(horizontal: 8.0),
                                 child: Row(
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   crossAxisAlignment: CrossAxisAlignment.center,
                                   children: [
-                                    Text(
-                                      _getCurrentDateTime(),
-                                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                                    // Fecha y hora actual
+                                    RichText(
+                                      text: TextSpan(
+                                        style: const TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.bold,
+                                          color: Colors.black87,
+                                        ),
+                                        children: [
+                                          TextSpan(text: '${i18n.t('common.date')} ${i18n.t('common.time')}: '),
+                                          TextSpan(
+                                            text: _getCurrentDateTime(),
+                                            style: const TextStyle(
+                                              fontWeight: FontWeight.normal,
+                                              color: Colors.black54,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                     const SizedBox(width: 20),
                                     Expanded(
                                       child: TextField(
-                                        controller: _searchController, // Usamos el controller
+                                        controller: _searchController,
                                         decoration: InputDecoration(
-                                          hintText: 'Buscar número de token...',
+                                          hintText: i18n.t('common.search'),
                                           border: OutlineInputBorder(
-                                            borderRadius: BorderRadius.circular(25.0),
+                                            borderRadius: BorderRadius.circular(
+                                              25.0,
+                                            ),
                                             borderSide: BorderSide.none,
                                           ),
                                           filled: true,
-                                          fillColor: Colors.grey.withOpacity(0.2), // Fondo translúcido
+                                          fillColor: Colors.grey.withOpacity(0.2),
                                           prefixIcon: const Icon(Icons.search),
                                           isDense: true,
                                         ),
                                         onChanged: _onSearchChanged,
                                       ),
                                     ),
+
                                     const SizedBox(width: 20),
                                     Tooltip(
                                       message: "Disponible en el Plan Standard",
                                       child: ElevatedButton(
                                         style: ElevatedButton.styleFrom(
-                                          backgroundColor: Colors.blue.withOpacity(0.5), // Botón translúcido
+                                          backgroundColor: Colors.blue.withOpacity(0.5),
                                         ),
                                         onPressed: null,
                                         child: const Text("Token para eventos (Plan Standard)"),
                                       ),
                                     ),
                                   ],
-                                  ),
+                                ),
                               ),
                             ),
                           ),
                           const SizedBox(height: 10),
                           Expanded(
-                            child: _TokensPagedView(tokens: _filteredTokens, buildTokenCard: _buildTokenCard),
+                            child: _TokensPagedView(
+                              tokens: _filteredTokens, 
+                              buildTokenCard: (token) => _buildTokenCard(token, i18n),
+                            ),
                           ),
                         ],
                       ),
@@ -244,129 +282,340 @@ class _DashboardSecurityTokensState extends State<DashboardSecurityTokens> {
 
   @override
   void dispose() {
-    _clockTimer.cancel(); // Detiene el timer del reloj para evitar fugas de memoria
-    _searchController.dispose(); // Limpiamos el controller del buscador
+    _refreshTimer?.cancel();
+    _clockTimer.cancel();
+    _searchController.dispose();
     _pageController.dispose();
     super.dispose();
   }
 
-  Widget _buildTokenCard(dynamic token) {
-    final cardColor = _getCardColor(token['semaforo']);
+  // Helper para formatear la dirección, mostrando desde el 3er nivel
+  String _formatLocation(String? fullPath) {
+    if (fullPath == null || fullPath.isEmpty) return 'N/A';
+    
+    final parts = fullPath.split('/');
+    // Si tiene más de 2 niveles (País/Estado/...), mostrar desde el 3ro
+    if (parts.length > 2) {
+      return parts.skip(2).join(' / ');
+    }
+    return fullPath;
+  }
+
+  Widget _buildTokenCard(dynamic token, I18nProvider i18n) {
+    final cardBackgroundColor = _getCardColor(token['semaforo']);
+    final cardAccentColor = _getSemaforoAccentColor(token['semaforo']);
+    
     return Card(
-      elevation: 4,
-      color: cardColor,
-      child: Padding(
-        padding: const EdgeInsets.all(12.0),
-        child: SingleChildScrollView( // Envuelve el contenido en un SingleChildScrollView
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Text(
-                  token['token_code'] ?? 'N/A',
-                  textAlign: TextAlign.center,
-                  style:
-                      const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                ),
-              ),
-              Text('Tipo: ${token['token_type'] ?? 'N/A'}', style: const TextStyle(fontSize: 16)),
-              Text('Estado: ${token['status'] ?? 'N/A'}', style: const TextStyle(fontSize: 16)),
-              Text(
-                  'Usos: ${token['used_accesses'] ?? 0} / ${token['max_accesses'] ?? 0}', style: const TextStyle(fontSize: 16)),
-              Text('Restante: ${token['remaining'] ?? 'N/A'}', style: const TextStyle(fontSize: 16)),
-              Text('Expira en: ${token['expires_at'] != null ? DateFormat('dd/MM/yyyy HH:mm').format(DateTime.parse(token['expires_at'])) : 'N/A'}',style: const TextStyle(fontSize: 16)),
-              Text('Residente: ${token['resident_name'] ?? 'N/A'}', style: const TextStyle(fontSize: 16)),
-              Text('Ubicación: ${token['location_path']?['path_text'] ?? token['location_name'] ?? 'N/A'}', style: const TextStyle(fontSize: 16)),
-              const SizedBox(height: 8),
-              if (token['token_type'] == 'evento')
-               _buildEventGuestList(token), // Pasamos el token completo
-              if (token['token_type'] != 'evento')
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+      elevation: 6,
+      color: cardBackgroundColor,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: cardAccentColor.withOpacity(0.3), width: 1.5),
+      ),
+      margin: const EdgeInsets.all(8.0),
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+          border: Border(
+            left: BorderSide(
+              color: cardAccentColor,
+              width: 8.0,
+            ),
+          ),
+        ),
+        child: Column(
+          children: [
+            Flexible(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text('Invitado: ${token['guest_list']?['guest_name'] ?? 'N/A'}'),
-                    if (token['guest_list']?['guest_id'] != null)
-                      Text('ID Invitado: ${token['guest_list']['guest_id']}'),
+              // Sección 1: Código del Token - Más prominente
+              Container(
+                padding: const EdgeInsets.symmetric(vertical: 12.0, horizontal: 16.0),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.9),
+                  borderRadius: BorderRadius.circular(8),
+                  boxShadow: [
+                    BoxShadow(
+                      color: cardAccentColor.withOpacity(0.2),
+                      blurRadius: 4,
+                      offset: const Offset(0, 2),
+                    ),
                   ],
                 ),
-              const SizedBox(height: 16), // Espacio antes del botón
-              Align(
-                alignment: Alignment.bottomRight,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.blue.withOpacity(0.7), // Botón translúcido
-                  ),
-                  onPressed: _isConsuming || token['token_type'] == 'evento' ? null : () {
-                    final tokenCode = token['token_code'] as String;                    
-                    final residentUserId = token['user_id'] as String;
-                    _consumeToken(tokenCode, residentUserId);
-                  },
-                  child: _isConsuming 
-                      ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                      : const Text('Registrar Ingreso'),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      token['token_code'] ?? 'N/A',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 28,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 4,
+                        color: cardAccentColor,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          _getIconForTokenType(token['token_type']),
+                          size: 18,
+                          color: cardAccentColor,
+                        ),
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: cardAccentColor.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            token['token_type'] ?? 'N/A',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: cardAccentColor,
+                              letterSpacing: 0.5,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
-            ],
-          ),
+
+              const SizedBox(height: 12),
+
+              // Sección 2: Información del Invitado
+              Container(
+                padding: const EdgeInsets.all(12.0),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.5),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.person, size: 16, color: Colors.black54),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            token['guest_list']?['guest_name'] ?? 'N/A',
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.black87,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.badge, size: 16, color: Colors.black54),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            token['guest_list']?['guest_id'] ?? 'N/A',
+                            style: const TextStyle(
+                              fontSize: 13,
+                              color: Colors.black54,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 12),
+
+              // Sección 3: Detalles del Token
+              Container(
+                padding: const EdgeInsets.all(12.0),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.3),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                    _buildDetailRow('Estado', token['status'] ?? 'N/A'),
+                    _buildDetailRow('Usos', '${token['used_accesses'] ?? 0} / ${token['max_accesses'] ?? 0}'),
+                    _buildDetailRow('Restante', (token['remaining'] ?? 'N/A').toString()),
+                    const Divider(height: 8, thickness: 1),
+                    _buildDetailRow(
+                      'Expira',
+                      token['expires_at'] != null 
+                        ? DateFormat('dd/MM/yyyy HH:mm').format(DateTime.parse(token['expires_at'])) 
+                        : 'N/A',
+                      isBold: true,
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 12),
+
+              // Sección 4: Información del Residente
+              Container(
+                padding: const EdgeInsets.all(10.0),
+                decoration: BoxDecoration(
+                  color: Colors.black.withOpacity(0.03),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: Colors.black.withOpacity(0.05)),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.home, size: 14, color: Colors.black45),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            '${token['first_name'] ?? 'N/A'} ${token['last_name'] ?? 'N/A'}',
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.black87,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      _formatLocation(token['full_location']?['path_text']),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: Colors.black54,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 16),
+
+              // Botón de acción
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: cardAccentColor,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    elevation: 2,
+                  ),
+                  onPressed: _isConsuming
+                      ? null
+                      : () {
+                          final tokenCode = token['token_code'] as String;
+                          final residentUserId = token['user_id'] as String;
+                          _consumeToken(tokenCode, residentUserId);
+                        },
+                  icon: _isConsuming
+                      ? const SizedBox(
+                          height: 16,
+                          width: 16,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Icon(Icons.check_circle_outline, size: 20),
+                  label: Text(
+                    _isConsuming ? i18n.t('common.loading') : i18n.t('dashboard.securityTokens.registerEntry'),
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+              
+              const SizedBox(height: 8), // Espacio equilibrado al final
+                  ],
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 
-  Widget _buildEventGuestList(dynamic tokenData) {
-    final guestList = tokenData['guest_list'];
-    if (guestList == null || guestList is! List) {
-      return const Text('No hay invitados para este evento.');
-    }
-    
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text('Lista de Invitados:',
-            style: TextStyle(fontWeight: FontWeight.bold)),
-        DataTable(
-          columnSpacing: 20,
-          columns: const [
-            DataColumn(label: Text('Nombre')),
-            DataColumn(label: Text('Usado')),
-            DataColumn(label: Text('Acción')),
-          ],
-          rows: guestList.map<DataRow>((guest) {
-            return DataRow(cells: [
-              DataCell(Text(guest['guest_name'] ?? 'N/A')),
-              DataCell(Text(guest['used']?.toString() ?? 'false')),
-              DataCell(
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.blue.withOpacity(0.7), // Botón translúcido
-                  ),
-                  onPressed: _isConsuming || (guest['used'] == true) ? null : () {
-                    final tokenCode = guest['token_code'] as String;
-                    final residentUserId = tokenData['user_id'] as String;
-                    _consumeToken(tokenCode, residentUserId);
-                  },
-                  child: _isConsuming 
-                      ? const SizedBox(height: 15, width: 15, child: CircularProgressIndicator(strokeWidth: 2))
-                      : const Text('Registrar'),
-                ),
+  // Helper para construir las filas de detalles en formato de dos columnas
+  Widget _buildDetailRow(String label, String value, {bool isBold = false}) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2.0), // Espaciado vertical más compacto
+      child: Row(
+        children: [
+          Expanded(
+            flex: 2, // La etiqueta ocupa un poco más de espacio
+            child: Text(
+              '$label:',
+              style: TextStyle(fontSize: _cardFontSize, fontWeight: FontWeight.bold),
+            ),
+          ),
+          Expanded(
+            flex: 3, // El valor ocupa el resto del espacio
+            child: Text(
+              value, 
+              style: TextStyle(
+                fontSize: _cardFontSize,
+                fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
               ),
-            ]);
-          }).toList(),
-        ),
-      ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 
-  Color _getSemaforoTextColor(String? semaforo) {
-    switch (semaforo) {
-      case 'rojo':
-        return Colors.red;
-      case 'amarillo':
-        return Colors.orange;
-      case 'verde':
-        return Colors.green;
+  // Función para obtener el ícono correspondiente al tipo de token
+  IconData _getIconForTokenType(String? tokenType) {
+    switch (tokenType?.toLowerCase()) {
+      case 'individual':
+        return Icons.person_outline;
+      case 'airbnb':
+        return Icons.house_outlined;
+      case 'recurrente':
+        return Icons.event_repeat_outlined;
+      case 'eventos':
+        return Icons.groups_outlined;
+      case 'servicios básicos':
+        return Icons.build_outlined;
       default:
-        return Colors.black;
+        return Icons.vpn_key_outlined;
     }
   }
 }
@@ -387,7 +636,6 @@ class _TokensPagedView extends StatefulWidget {
 class _TokensPagedViewState extends State<_TokensPagedView> {
   final PageController _pageController = PageController();
   int _currentPage = 0;
-  int _itemsPerPage = 1; // Default a 1, se calculará dinámicamente
 
   @override
   void initState() {
@@ -413,10 +661,7 @@ class _TokensPagedViewState extends State<_TokensPagedView> {
       return const Center(child: Text('No se encontraron tokens con ese criterio.'));
     }
 
-    // --- AJUSTE AQUÍ ---
-    // Define cuántas tarjetas quieres que aparezcan en cada página.
     const int itemsPerPage = 12;
-    // --- FIN DEL AJUSTE ---
 
     final pageCount = (widget.tokens.length / itemsPerPage).ceil();
 
@@ -437,9 +682,9 @@ class _TokensPagedViewState extends State<_TokensPagedView> {
                 padding: const EdgeInsets.all(8),
                 gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
                   maxCrossAxisExtent: 350, // Ancho máximo de la tarjeta
-                  childAspectRatio: 0.9,   // Proporción ancho/alto. Aumenta para hacerlas más "chatas".
+                  childAspectRatio: 0.62,  // Proporción ancho/alto - Tarjetas más altas para mostrar todo el contenido
                   crossAxisSpacing: 20,
-                  mainAxisSpacing: 20,
+                  mainAxisSpacing: 16, // Separación vertical adecuada entre tarjetas
                 ),
                 itemCount: pageTokens.length,
                 itemBuilder: (context, index) => widget.buildTokenCard(pageTokens[index]),

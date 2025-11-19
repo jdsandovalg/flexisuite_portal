@@ -4,7 +4,7 @@ import 'package:intl/intl.dart';
 import '../models/app_state.dart';
 
 class ResidentListScreen extends StatefulWidget {
-  const ResidentListScreen({Key? key}) : super(key: key);
+  const ResidentListScreen({super.key});
 
   @override
   _ResidentListScreenState createState() => _ResidentListScreenState();

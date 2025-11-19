@@ -5,7 +5,7 @@ import 'package:intl/intl.dart';
 import '../models/app_state.dart'; // Assuming AppState.currentUser and organizationId are available
 
 class ParameterManagementScreen extends StatefulWidget {
-  const ParameterManagementScreen({Key? key}) : super(key: key);
+  const ParameterManagementScreen({super.key});
 
   @override
   State<ParameterManagementScreen> createState() => _ParameterManagementScreenState();
@@ -318,15 +318,14 @@ class _ParameterManagementScreenState extends State<ParameterManagementScreen> {
                                 children: [
                                   Text(param['description'] ?? 'Sin descripción'),
                                   Text(
-                                    'Tipo: ${param['data_type'] ?? 'N/A'} | Por defecto: ' +
-                                    (_getDisplayValue({
+                                    'Tipo: ${param['data_type'] ?? 'N/A'} | Por defecto: ${_getDisplayValue({
                                       'value_boolean': param['default_value_boolean'],
                                       'value_integer': param['default_value_integer'],
                                       'value_float': param['default_value_float'],
                                       'value_text': param['default_value_text'],
                                       'value_date': param['default_value_date'],
                                       'value_json': param['default_value_json'],
-                                    })),
+                                    })}',
                                     style: const TextStyle(fontStyle: FontStyle.italic, color: Colors.grey),
                                   ),
                                 ],
@@ -525,7 +524,7 @@ class MasterParameterEditDialog extends StatefulWidget {
   final Map<String, dynamic>? param;
   final VoidCallback onSave;
 
-  const MasterParameterEditDialog({Key? key, this.param, required this.onSave}) : super(key: key);
+  const MasterParameterEditDialog({super.key, this.param, required this.onSave});
 
   @override
   State<MasterParameterEditDialog> createState() => _MasterParameterEditDialogState();
@@ -684,7 +683,7 @@ class _MasterParameterEditDialogState extends State<MasterParameterEditDialog> {
               TextFormField(controller: _descriptionController, decoration: const InputDecoration(labelText: 'Descripción')),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
-                value: _dataType,
+                initialValue: _dataType,
                 decoration: const InputDecoration(labelText: 'Tipo de Dato'),
                 items: _dataTypes.map((type) => DropdownMenuItem(value: type, child: Text(type))).toList(),
                 onChanged: _isUpdate ? null : (val) => setState(() => _dataType = val), // Cannot change type on update
@@ -710,11 +709,11 @@ class OrgParameterEditDialog extends StatefulWidget {
   final VoidCallback onSave;
 
   const OrgParameterEditDialog({
-    Key? key,
+    super.key,
     required this.itemData,
     required this.masterParameters,
     required this.onSave,
-  }) : super(key: key);
+  });
 
   @override
   State<OrgParameterEditDialog> createState() => _OrgParameterEditDialogState();

@@ -1,0 +1,241 @@
+{
+  "_meta": {
+    "language": {
+      "code": "fr",
+      "name": "French",
+      "nativeName": "Français"
+    },
+    "version": "1.0.0"
+  },
+  "common": {
+    "accept": "Accepter",
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "delete": "Supprimer",
+    "edit": "Modifier",
+    "close": "Fermer",
+    "confirm": "Confirmer",
+    "search": "Rechercher",
+    "filter": "Filtrer",
+    "loading": "Chargement...",
+    "error": "Erreur",
+    "success": "Succès",
+    "warning": "Avertissement",
+    "info": "Information",
+    "yes": "Oui",
+    "no": "Non",
+    "select": "Sélectionner",
+    "selected": "Sélectionné",
+    "actions": "Actions",
+    "details": "Détails",
+    "status": "Statut",
+    "date": "Date",
+    "time": "Heure",
+    "name": "Nom",
+    "description": "Description",
+    "back": "Retour",
+    "next": "Suivant",
+    "previous": "Précédent",
+    "finish": "Terminer",
+    "required": "Requis"
+  },
+  "login": {
+    "title": "Connexion - FlexiSuite Portal",
+    "email": "E-mail",
+    "password": "Mot de passe",
+    "button": "Connexion",
+    "forgotPassword": "Mot de passe oublié?",
+    "selectLanguage": "Sélectionner la langue",
+    "errors": {
+      "invalidCredentials": "Identifiants invalides",
+      "emptyFields": "Veuillez remplir tous les champs",
+      "serverError": "Erreur du serveur. Réessayez plus tard",
+      "noProfiles": "Aucun profil trouvé pour cet utilisateur"
+    },
+    "success": {
+      "welcome": "Bienvenue, {name}!"
+    },
+    "selectProfile": "Sélectionner le profil",
+    "role": "Rôle",
+    "organization": "Organisation"
+  },
+  "dashboard": {
+    "title": "Tableau de bord",
+    "welcome": "Bienvenue sur FlexiSuite Portal",
+    "securityTokens": {
+      "title": "Jetons de sécurité",
+      "noTokens": "Aucun jeton actif",
+      "visitor": "Visiteur",
+      "resident": "Résident",
+      "employee": "Employé",
+      "vehicle": "Véhicule",
+      "registerEntry": "Enregistrer l'entrée",
+      "tokenCode": "Code: {code}",
+      "validUntil": "Valable jusqu'au: {date}",
+      "location": "Emplacement: {location}",
+      "errors": {
+        "loadFailed": "Échec du chargement des jetons"
+      },
+      "success": {
+        "entryRegistered": "Entrée enregistrée avec succès"
+      }
+    }
+  },
+  "userApproval": {
+    "title": "Approuver les utilisateurs",
+    "pendingUsers": "Utilisateurs en attente",
+    "noPendingUsers": "Aucun utilisateur en attente d'approbation",
+    "userName": "Nom",
+    "userEmail": "E-mail",
+    "approveButton": "Approuver",
+    "rejectButton": "Rejeter",
+    "selectLocation": "Sélectionner l'emplacement",
+    "locationDialog": {
+      "title": "Sélectionner l'emplacement",
+      "searchPlaceholder": "Rechercher un emplacement...",
+      "noLocations": "Aucun emplacement disponible",
+      "selected": "Emplacement sélectionné: {location}"
+    },
+    "errors": {
+      "loadFailed": "Échec du chargement des utilisateurs en attente",
+      "approveFailed": "Échec de l'approbation de l'utilisateur",
+      "noLocationSelected": "Vous devez sélectionner un emplacement",
+      "rejectFailed": "Échec du rejet de l'utilisateur"
+    },
+    "success": {
+      "userApproved": "Utilisateur approuvé avec succès",
+      "userRejected": "Utilisateur rejeté"
+    }
+  },
+  "navigation": {
+    "home": "Accueil",
+    "dashboard": "Tableau de bord",
+    "security": "Sécurité",
+    "users": "Utilisateurs",
+    "locations": "Emplacements",
+    "reports": "Rapports",
+    "settings": "Paramètres",
+    "logout": "Déconnexion"
+  },
+  "errors": {
+    "network": "Erreur de connexion. Vérifiez votre internet",
+    "unauthorized": "Vous n'avez pas la permission d'effectuer cette action",
+    "sessionExpired": "Votre session a expiré. Veuillez vous reconnecter",
+    "unknown": "Une erreur inattendue s'est produite",
+    "validation": {
+      "required": "Ce champ est requis",
+      "email": "Entrez un e-mail valide",
+      "minLength": "Minimum {min} caractères",
+      "maxLength": "Maximum {max} caractères"
+    }
+  },
+  "messages": {
+    "confirmDelete": "Êtes-vous sûr de vouloir supprimer cet élément ?",
+    "unsavedChanges": "Vous avez des modifications non enregistrées. Voulez-vous continuer ?",
+    "operationCancelled": "Opération annulée",
+    "noDataAvailable": "Aucune donnée disponible"
+  },
+  "features": {
+    "reportPayments": "Signaler les paiements",
+    "amenityReservations": "Réservations d'équipements",
+    "organizationSetup": "Module d'initialisation de l'organisation",
+    "commentIncidents": "Commenter les incidents",
+    "systemNotifications": "Notifications système",
+    "userAssignment": "Attribution des utilisateurs de l'organisation",
+    "adminDashboard": "Tableau de bord administratif",
+    "closeTickets": "Fermer les tickets",
+    "createToken": "Créer un jeton",
+    "manageLocations": "Gestion des emplacements",
+    "communityEvents": "Événements communautaires",
+    "createIncident": "Créer un ticket d'incident",
+    "validatePayments": "Valider les paiements bancaires",
+    "securityDashboard": "Tableau de bord de sécurité",
+    "residentApp": "Application résidents",
+    "customFeatures": "Personnalisations de l'application",
+    "barrierIntegration": "Intégration de barrière véhiculaire",
+    "adminPortal": "Portail Web d'administration",
+    "remoteSupport": "Support technique à distance illimité",
+    "gateApp": "Application mobile de gardiennage",
+    "tokenAccess": "Jetons pour événements",
+    "cameraIntegration": "Intégration de caméras",
+    "customBranding": "Personnalisation de marque",
+    "adFree": "Sans publicité",
+    "paymentHistory": "Historique des paiements",
+    "ticketList": "Liste des tickets",
+    "securityProfile": "Profil de sécurité",
+    "markTokenUsed": "Marquer le jeton comme utilisé",
+    "residentList": "Liste des résidents",
+    "assignTickets": "Attribuer des tickets",
+    "adminTicketList": "Tickets d'administration",
+    "manageTickets": "Gestion des incidents",
+    "eventToken": "Jeton pour événements",
+    "residentProfile": "Profil de résident",
+    "adminProfile": "Profil d'administrateur",
+    "short": {
+      "payments": "Paiements",
+      "reservations": "Réservations",
+      "messages": "Messages",
+      "accesses": "Accès",
+      "events": "Événements",
+      "incident": "Incident"
+    },
+    "modules": {
+      "payments": "Cotisations",
+      "amenities": "Équipements",
+      "profile": "Profil",
+      "tickets": "Tickets",
+      "menu": "Menu",
+      "tokens": "Jetons",
+      "owner": "Propriétaire",
+      "communityEvents": "Événements communautaires",
+      "dashboard": "Tableau de bord"
+    },
+    "locked": {
+      "amenityReservations": {
+        "title": "✨ Votre événement, votre espace, votre App",
+        "body": "Imaginez réserver la salle pour votre anniversaire ou la piscine pour une réunion familiale, et donner à vos invités un jeton spécial unique qui leur ouvre les portes. Zéro paperasse, zéro complications : tout depuis l'App, avec un accès intelligent et organisé.",
+        "cta": "🔑 Je veux cet avantage"
+      },
+      "notifications": {
+        "title": "🔔 Votre communauté, toujours en alerte",
+        "body": "Recevez instantanément des avis de sécurité importants, des incidents et des rappels. Restez informé et agissez à temps pour protéger votre foyer et votre famille.",
+        "cta": "⚡ Vérifier les notifications"
+      },
+      "communityEvents": {
+        "title": "✨ Des événements organisés et mémorables !",
+        "body": "Planifiez et coordonnez des activités : réunions, processions, tournois sportifs ou événements culturels. Attribuez des rôles, contrôlez la présence avec des jetons numériques et suivez tout en temps réel.",
+        "cta": "🔑 Découvrez comment commencer !"
+      }
+    }
+  },
+  "feeChargeGeneration": {
+    "title": "Génération de Frais",
+    "activeAssignments": "Affectations Actives",
+    "searchPlaceholder": "Rechercher par résident, emplacement ou frais...",
+    "noActiveAssignments": "Aucune affectation active",
+    "selectAssignmentToView": "Sélectionnez une affectation pour voir les détails",
+    "assignmentDetails": "Détails de l'Affectation",
+    "resident": "Résident",
+    "email": "Courriel",
+    "location": "Emplacement",
+    "address": "Adresse",
+    "feeName": "Frais",
+    "amount": "Montant",
+    "chargeDay": "Jour de Facturation",
+    "recurring": "Récurrent",
+    "validFrom": "Valable à partir du",
+    "validTo": "Valable jusqu'au",
+    "notSpecified": "Non spécifié",
+    "indefinite": "Indéfini",
+    "unknownLocation": "Emplacement inconnu",
+    "notAvailable": "Non disponible",
+    "generated": "Généré",
+    "chargeAlreadyGenerated": "Les frais pour ce mois ont déjà été générés",
+    "month": "Mois",
+    "selectMonth": "Sélectionner le mois",
+    "refresh": "Actualiser",
+    "generateCharges": "Générer les Frais",
+    "generating": "Génération...",
+    "selectGenerationMonth": "Sélectionnez le mois pour générer les frais"
+  }
+}

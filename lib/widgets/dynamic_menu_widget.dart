@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flexisuite_portal/screens/profile_screen.dart';
 import 'package:flexisuite_portal/screens/incident_form_page.dart';
 import 'package:flexisuite_portal/screens/fee_payment_report_page.dart';
+import 'package:provider/provider.dart';
+import 'package:flexisuite_portal/providers/i18n_provider.dart';
 
 class DynamicMenuWidget extends StatelessWidget {
   final List<Map<String, dynamic>> features;
@@ -72,7 +74,9 @@ class DynamicMenuWidget extends StatelessWidget {
       itemCount: filteredFeatures.length,
       itemBuilder: (context, index) {
         final f = filteredFeatures[index];
-        final String featureName = f['feature_name'] as String? ?? 'Feature sin nombre';
+        final i18n = Provider.of<I18nProvider>(context, listen: false);
+        final String description = f['description'] as String? ?? f['feature_name'] as String? ?? 'features.unknown';
+        final String featureName = i18n.t(description);
         final String featureCode = f['feature_code'] as String? ?? 'CODE_UNKNOWN';
         final String? iconName = f['icon_name'] as String?;
 

@@ -4,7 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/app_state.dart';
 
 class TicketManagementScreen extends StatefulWidget {
-  const TicketManagementScreen({Key? key}) : super(key: key);
+  const TicketManagementScreen({super.key});
 
   @override
   _TicketManagementScreenState createState() => _TicketManagementScreenState();
@@ -110,7 +110,7 @@ class _TicketManagementScreenState extends State<TicketManagementScreen> {
         // Reemplazar saltos de línea por espacios para que sea un texto continuo.
         final sanitizedComment = newComment.replaceAll(RegExp(r'\s+'), ' ');
         final timestamp = DateFormat('yyyy-MM-dd HH:mm:ss').format(DateTime.now());
-        commentToAppend = ' //${timestamp}// ${sanitizedComment}';
+        commentToAppend = ' //$timestamp// $sanitizedComment';
       }
 
       if (closeTicket) {

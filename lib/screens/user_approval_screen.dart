@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:provider/provider.dart';
 import 'package:flutter_fancy_tree_view/flutter_fancy_tree_view.dart';
 import 'package:flexisuite_shared/flexisuite_shared.dart';
 import '../models/app_state.dart';
+import '../providers/i18n_provider.dart';
+import '../services/notification_service.dart';
 
 class UserApprovalScreen extends StatefulWidget {
-  const UserApprovalScreen({Key? key}) : super(key: key);
+  const UserApprovalScreen({super.key});
 
   @override
   _UserApprovalScreenState createState() => _UserApprovalScreenState();
@@ -59,9 +62,8 @@ class _UserApprovalScreenState extends State<UserApprovalScreen> {
       }
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error al cargar usuarios pendientes: $error')),
-        );
+        final i18n = Provider.of<I18nProvider>(context, listen: false);
+        NotificationService.showError(i18n.t('userApproval.errors.loadFailed'));
       }
     }
   }
@@ -97,17 +99,19 @@ class _UserApprovalScreenState extends State<UserApprovalScreen> {
   Future<void> _approveUser() async {
     if (_selectedUser == null) return;
 
+    final i18n = Provider.of<I18nProvider>(context, listen: false);
+
     setState(() => _isLoading = true);
 
     // Validación para asegurar que se ha seleccionado una ubicación.
     if (_selectedLocationId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Debe seleccionar una ubicación para el usuario.'), backgroundColor: Colors.orange));
+      NotificationService.showWarning(i18n.t('userApproval.errors.noLocationSelected'));
       setState(() => _isLoading = false);
       return;
     }
     // Validación para el nuevo campo codigo_lega
     if (_codigoLegaController.text.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Debe ingresar el Código Lega.'), backgroundColor: Colors.orange));
+      NotificationService.showWarning('Debe ingresar el Código Lega.'); // TODO: agregar a traducciones
       setState(() => _isLoading = false);
       return;
     }
@@ -124,17 +128,16 @@ class _UserApprovalScreenState extends State<UserApprovalScreen> {
       );
 
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(response['message'] ?? 'Operación completada.'),
-          backgroundColor: response['success'] == true ? Colors.green : Colors.red,
-        ));
+        if (response['success'] == true) {
+          NotificationService.showSuccess(i18n.t('userApproval.success.userApproved'));
+        } else {
+          NotificationService.showError(response['message'] ?? i18n.t('common.error'));
+        }
         _loadInitialData(); // Recargar toda la data para que el usuario desaparezca de pendientes.
       }
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error al aprobar el usuario: $error')),
-        );
+        NotificationService.showError(i18n.t('userApproval.errors.approveFailed'));
       }
     } finally {
       if (mounted) {
@@ -225,7 +228,8 @@ class _UserApprovalScreenState extends State<UserApprovalScreen> {
                                   if (selectedLocation != null) {
                                     setState(() {
                                       _selectedLocationId = selectedLocation['id'];
-                                      _locationPathController.text = selectedLocation['path_text'];
+                                      // Construir path_text desde el selectedLocation si no existe
+                                      _locationPathController.text = selectedLocation['path_text'] ?? selectedLocation['name'] ?? 'N/A';
                                     });
                                   }
                                 },
@@ -284,7 +288,7 @@ class _UserApprovalScreenState extends State<UserApprovalScreen> {
 class LocationTreeSearchDialog extends StatefulWidget {
   final List<LocationNode> locationTree;
 
-  const LocationTreeSearchDialog({required this.locationTree});
+  const LocationTreeSearchDialog({super.key, required this.locationTree});
 
   @override
   State<LocationTreeSearchDialog> createState() => _LocationTreeSearchDialogState();
@@ -306,6 +310,43 @@ class _LocationTreeSearchDialogState extends State<LocationTreeSearchDialog> {
   void dispose() {
     _treeController.dispose();
     super.dispose();
+  }
+
+  // Helper para construir el path completo de una ubicación
+  String _buildLocationPath(LocationNode node) {
+    final List<String> pathParts = [];
+    
+    // Agregar el nombre del nodo actual
+    pathParts.add(node.name);
+    
+    // Recorrer hacia arriba buscando los padres
+    LocationNode? currentNode = node;
+    while (currentNode?.parentId != null) {
+      // Buscar el nodo padre en el árbol
+      final parent = _findNodeById(widget.locationTree, currentNode!.parentId!);
+      if (parent != null) {
+        pathParts.insert(0, parent.name); // Insertar al inicio para mantener orden
+        currentNode = parent;
+      } else {
+        break;
+      }
+    }
+    
+    return pathParts.join(' / ');
+  }
+
+  // Helper para buscar un nodo por ID en el árbol
+  LocationNode? _findNodeById(List<LocationNode> nodes, String id) {
+    for (var node in nodes) {
+      if (node.id == id) {
+        return node;
+      }
+      if (node.children.isNotEmpty) {
+        final found = _findNodeById(node.children, id);
+        if (found != null) return found;
+      }
+    }
+    return null;
   }
 
   IconData _getIconForNodeType(String? type) {
@@ -346,7 +387,10 @@ class _LocationTreeSearchDialogState extends State<LocationTreeSearchDialog> {
                   child: InkWell(
                     onDoubleTap: () {
                       // Al hacer doble clic, se selecciona y se cierra el diálogo.
-                      Navigator.of(context).pop(node.data);
+                      // Agregar el path_text calculado al data
+                      final dataWithPath = Map<String, dynamic>.from(node.data);
+                      dataWithPath['path_text'] = _buildLocationPath(node);
+                      Navigator.of(context).pop(dataWithPath);
                     },
                     child: Padding(
                       padding: const EdgeInsets.all(4.0),

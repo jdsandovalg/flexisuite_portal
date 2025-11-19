@@ -1,0 +1,241 @@
+{
+  "_meta": {
+    "language": {
+      "code": "en",
+      "name": "English",
+      "nativeName": "English"
+    },
+    "version": "1.0.0"
+  },
+  "common": {
+    "accept": "Accept",
+    "cancel": "Cancel",
+    "save": "Save",
+    "delete": "Delete",
+    "edit": "Edit",
+    "close": "Close",
+    "confirm": "Confirm",
+    "search": "Search",
+    "filter": "Filter",
+    "loading": "Loading...",
+    "error": "Error",
+    "success": "Success",
+    "warning": "Warning",
+    "info": "Information",
+    "yes": "Yes",
+    "no": "No",
+    "select": "Select",
+    "selected": "Selected",
+    "actions": "Actions",
+    "details": "Details",
+    "status": "Status",
+    "date": "Date",
+    "time": "Time",
+    "name": "Name",
+    "description": "Description",
+    "back": "Back",
+    "next": "Next",
+    "previous": "Previous",
+    "finish": "Finish",
+    "required": "Required"
+  },
+  "login": {
+    "title": "Login - FlexiSuite Portal",
+    "email": "Email",
+    "password": "Password",
+    "button": "Sign In",
+    "forgotPassword": "Forgot your password?",
+    "selectLanguage": "Select language",
+    "errors": {
+      "invalidCredentials": "Invalid credentials",
+      "emptyFields": "Please fill all fields",
+      "serverError": "Server error. Please try again later",
+      "noProfiles": "No profiles found for this user"
+    },
+    "success": {
+      "welcome": "Welcome, {name}!"
+    },
+    "selectProfile": "Select Profile",
+    "role": "Role",
+    "organization": "Organization"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "welcome": "Welcome to FlexiSuite Portal",
+    "securityTokens": {
+      "title": "Security Tokens",
+      "noTokens": "No active tokens",
+      "visitor": "Visitor",
+      "resident": "Resident",
+      "employee": "Employee",
+      "vehicle": "Vehicle",
+      "registerEntry": "Register Entry",
+      "tokenCode": "Code: {code}",
+      "validUntil": "Valid until: {date}",
+      "location": "Location: {location}",
+      "errors": {
+        "loadFailed": "Failed to load tokens"
+      },
+      "success": {
+        "entryRegistered": "Entry registered successfully"
+      }
+    }
+  },
+  "userApproval": {
+    "title": "Approve Users",
+    "pendingUsers": "Pending Users",
+    "noPendingUsers": "No pending users to approve",
+    "userName": "Name",
+    "userEmail": "Email",
+    "approveButton": "Approve",
+    "rejectButton": "Reject",
+    "selectLocation": "Select Location",
+    "locationDialog": {
+      "title": "Select Location",
+      "searchPlaceholder": "Search location...",
+      "noLocations": "No locations available",
+      "selected": "Selected location: {location}"
+    },
+    "errors": {
+      "loadFailed": "Failed to load pending users",
+      "approveFailed": "Failed to approve user",
+      "noLocationSelected": "You must select a location",
+      "rejectFailed": "Failed to reject user"
+    },
+    "success": {
+      "userApproved": "User approved successfully",
+      "userRejected": "User rejected"
+    }
+  },
+  "navigation": {
+    "home": "Home",
+    "dashboard": "Dashboard",
+    "security": "Security",
+    "users": "Users",
+    "locations": "Locations",
+    "reports": "Reports",
+    "settings": "Settings",
+    "logout": "Logout"
+  },
+  "errors": {
+    "network": "Connection error. Check your internet",
+    "unauthorized": "You don't have permission to perform this action",
+    "sessionExpired": "Your session has expired. Please log in again",
+    "unknown": "An unexpected error has occurred",
+    "validation": {
+      "required": "This field is required",
+      "email": "Enter a valid email",
+      "minLength": "Minimum {min} characters",
+      "maxLength": "Maximum {max} characters"
+    }
+  },
+  "messages": {
+    "confirmDelete": "Are you sure you want to delete this item?",
+    "unsavedChanges": "You have unsaved changes. Do you want to continue?",
+    "operationCancelled": "Operation cancelled",
+    "noDataAvailable": "No data available"
+  },
+  "features": {
+    "reportPayments": "Report Payments",
+    "amenityReservations": "Amenity Reservations",
+    "organizationSetup": "Organization Initialization Module",
+    "commentIncidents": "Comment on Incidents",
+    "systemNotifications": "System Notifications",
+    "userAssignment": "Organization User Assignment",
+    "adminDashboard": "Administrative dashboard",
+    "closeTickets": "Close tickets",
+    "createToken": "Create Token",
+    "manageLocations": "Location Management",
+    "communityEvents": "Community Events",
+    "createIncident": "Create Incident Ticket",
+    "validatePayments": "Validate Bank Payments",
+    "securityDashboard": "Security dashboard",
+    "residentApp": "Resident Application",
+    "customFeatures": "App feature customizations",
+    "barrierIntegration": "Vehicle barrier integration",
+    "adminPortal": "Administration Web Portal",
+    "remoteSupport": "Unlimited remote technical support",
+    "gateApp": "Gate Mobile App",
+    "tokenAccess": "Event tokens",
+    "cameraIntegration": "Camera integration",
+    "customBranding": "Brand customization",
+    "adFree": "Ad-free",
+    "paymentHistory": "Payment history",
+    "ticketList": "Ticket list",
+    "securityProfile": "Security profile",
+    "markTokenUsed": "Mark token as used",
+    "residentList": "Resident List",
+    "assignTickets": "Assign tickets",
+    "adminTicketList": "Administration tickets",
+    "manageTickets": "Incident Management",
+    "eventToken": "Event token",
+    "residentProfile": "Resident Profile",
+    "adminProfile": "Administrator profile",
+    "short": {
+      "payments": "Payments",
+      "reservations": "Reservations",
+      "messages": "Messages",
+      "accesses": "Access",
+      "events": "Events",
+      "incident": "Incident"
+    },
+    "modules": {
+      "payments": "Fees",
+      "amenities": "Amenities",
+      "profile": "Profile",
+      "tickets": "Tickets",
+      "menu": "Menu",
+      "tokens": "Tokens",
+      "owner": "Owner",
+      "communityEvents": "Community Events",
+      "dashboard": "Dashboard"
+    },
+    "locked": {
+      "amenityReservations": {
+        "title": "✨ Your event, your space, your App",
+        "body": "Imagine reserving the hall for your birthday or the pool for a family gathering, and giving your guests a unique special token that opens the doors for them. Zero paperwork, zero complications: everything from the App, with smart and organized access.",
+        "cta": "🔑 I want this benefit"
+      },
+      "notifications": {
+        "title": "🔔 Your Community, Always Alert",
+        "body": "Receive important security notices, incidents and reminders instantly. Stay informed and act in time to protect your home and family.",
+        "cta": "⚡ Check notifications"
+      },
+      "communityEvents": {
+        "title": "✨ Organized and memorable events!",
+        "body": "Plan and coordinate activities: meetings, processions, sports tournaments or cultural events. Assign roles, control attendance with digital tokens and track everything in real time.",
+        "cta": "🔑 Discover how to get started!"
+      }
+    }
+  },
+  "feeChargeGeneration": {
+    "title": "Fee Charge Generation",
+    "activeAssignments": "Active Assignments",
+    "searchPlaceholder": "Search by resident, location or fee...",
+    "noActiveAssignments": "No active assignments",
+    "selectAssignmentToView": "Select an assignment to view details",
+    "assignmentDetails": "Assignment Details",
+    "resident": "Resident",
+    "email": "Email",
+    "location": "Location",
+    "address": "Address",
+    "feeName": "Fee",
+    "amount": "Amount",
+    "chargeDay": "Charge Day",
+    "recurring": "Recurring",
+    "validFrom": "Valid From",
+    "validTo": "Valid To",
+    "notSpecified": "Not specified",
+    "indefinite": "Indefinite",
+    "unknownLocation": "Unknown location",
+    "notAvailable": "Not available",
+    "generated": "Generated",
+    "chargeAlreadyGenerated": "Charge for this month has already been generated",
+    "month": "Month",
+    "selectMonth": "Select month",
+    "refresh": "Refresh",
+    "generateCharges": "Generate Charges",
+    "generating": "Generating...",
+    "selectGenerationMonth": "Select month to generate charges"
+  }
+}

@@ -4,7 +4,7 @@ import 'package:intl/intl.dart';
 import '../models/app_state.dart';
 
 class IncidentFormPage extends StatefulWidget {
-  const IncidentFormPage({Key? key}) : super(key: key);
+  const IncidentFormPage({super.key});
 
   @override
   _IncidentFormPageState createState() => _IncidentFormPageState();
@@ -276,7 +276,7 @@ class _IncidentFormPageState extends State<IncidentFormPage> {
                       ),
                       const SizedBox(height: 16),
                       DropdownButtonFormField<String>(
-                        value: _selectedLocationId,
+                        initialValue: _selectedLocationId,
                         decoration: const InputDecoration(labelText: 'Ubicación', border: OutlineInputBorder()),
                         items: _locations.map((loc) {
                           return DropdownMenuItem(
@@ -289,7 +289,7 @@ class _IncidentFormPageState extends State<IncidentFormPage> {
                       ),
                       const SizedBox(height: 16),
                       DropdownButtonFormField<String>(
-                        value: _selectedAdminId,
+                        initialValue: _selectedAdminId,
                         decoration: const InputDecoration(labelText: 'Asignar a (Opcional)', border: OutlineInputBorder()),
                         items: _admins.map((admin) {
                           return DropdownMenuItem(
@@ -301,7 +301,7 @@ class _IncidentFormPageState extends State<IncidentFormPage> {
                       ),
                       const SizedBox(height: 16),
                       DropdownButtonFormField<String>(
-                        value: _selectedParentTicketId,
+                        initialValue: _selectedParentTicketId,
                         decoration: const InputDecoration(labelText: 'Ticket Padre (Opcional)', border: OutlineInputBorder()),
                         items: _tickets.map((ticket) {
                           return DropdownMenuItem(

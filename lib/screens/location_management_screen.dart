@@ -5,7 +5,7 @@ import '../models/app_state.dart';
 import 'package:flexisuite_shared/flexisuite_shared.dart'; // 1. Importamos el paquete compartido
 
 class LocationManagementScreen extends StatefulWidget {
-  const LocationManagementScreen({Key? key}) : super(key: key);
+  const LocationManagementScreen({super.key});
 
   @override
   State<LocationManagementScreen> createState() => _LocationManagementScreenState();
@@ -205,7 +205,7 @@ class _LocationManagementScreenState extends State<LocationManagementScreen> {
   /// Muestra el formulario para crear o editar una ubicación.
   Future<void> _showLocationForm({LocationNode? parentNode, LocationNode? existingNode}) async {
     final isEditing = existingNode != null;
-    final _formKey = GlobalKey<FormState>();
+    final formKey = GlobalKey<FormState>();
 
     // Controladores para los campos del formulario
     final nameController = TextEditingController(text: isEditing ? existingNode.data['name'] : '');
@@ -229,7 +229,7 @@ class _LocationManagementScreenState extends State<LocationManagementScreen> {
       builder: (context) => AlertDialog(
         title: Text(isEditing ? 'Editar Ubicación' : (parentNode != null ? 'Agregar Hijo a ${parentNode.name}' : 'Agregar Ubicación')),
         content: Form(
-          key: _formKey,
+          key: formKey,
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -288,7 +288,7 @@ class _LocationManagementScreenState extends State<LocationManagementScreen> {
           TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancelar')),
           ElevatedButton(
             onPressed: () async {
-              if (_formKey.currentState!.validate()) {
+              if (formKey.currentState!.validate()) {
                 try {
                   if (isEditing) {
                     // Si se cambió el padre, usamos la acción 'reparent'
@@ -393,7 +393,7 @@ class _LocationManagementScreenState extends State<LocationManagementScreen> {
         content: Text('¿Estás seguro de que quieres eliminar "${node.name}"? Esta acción no se puede deshacer.'),
         actions: [
           TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancelar')),
-          TextButton(onPressed: () => Navigator.of(context).pop(true), child: const Text('Eliminar'), style: TextButton.styleFrom(foregroundColor: Colors.red)),
+          TextButton(onPressed: () => Navigator.of(context).pop(true), style: TextButton.styleFrom(foregroundColor: Colors.red), child: const Text('Eliminar')),
         ],
       ),
     );

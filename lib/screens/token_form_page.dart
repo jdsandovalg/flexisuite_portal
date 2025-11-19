@@ -11,7 +11,7 @@ import '../models/app_state.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class TokenFormPage extends StatefulWidget {
-  const TokenFormPage({Key? key}) : super(key: key);
+  const TokenFormPage({super.key});
 
   @override
   _TokenFormPageState createState() => _TokenFormPageState();
@@ -66,7 +66,7 @@ class _TokenFormPageState extends State<TokenFormPage> {
       }
 
       setState(() {
-        _tokens = response as List<dynamic>;
+        _tokens = response;
         _isLoading = false;
       });
     } catch (error) {
@@ -339,10 +339,10 @@ Hola, te comparto los detalles de tu token de acceso:
 
             if (token['is_recurring'] == true) {
               startDate = token['recurring_start_date'] != null
-                  ? DateFormat('dd/MM/yyyy').format(DateTime.parse(token['recurring_start_date'])) + ' ${token['daily_start'] ?? ''}'
+                  ? '${DateFormat('dd/MM/yyyy').format(DateTime.parse(token['recurring_start_date']))} ${token['daily_start'] ?? ''}'
                   : 'N/A';
               endDate = token['recurring_end_date'] != null
-                  ? DateFormat('dd/MM/yyyy').format(DateTime.parse(token['recurring_end_date'])) + ' ${token['daily_end'] ?? ''}'
+                  ? '${DateFormat('dd/MM/yyyy').format(DateTime.parse(token['recurring_end_date']))} ${token['daily_end'] ?? ''}'
                   : 'N/A';
 
             } else {

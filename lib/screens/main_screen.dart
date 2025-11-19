@@ -1,16 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flexisuite_portal/models/app_state.dart';
-import 'package:flexisuite_portal/screens/fee_payment_report_page.dart';
+import 'package:flexisuite_portal/services/storage_service.dart';
 import 'package:flexisuite_portal/screens/resident_list_screen.dart';
 import 'package:flexisuite_portal/screens/profile_screen.dart';
 import 'package:flexisuite_portal/screens/dashboard_security_tokens.dart';
 import 'package:flexisuite_portal/screens/login_screen.dart';
 import 'package:flexisuite_portal/screens/bank_validation_screen.dart';
-import 'package:flexisuite_portal/screens/parameter_management_screen.dart'; // New import
+import 'package:flexisuite_portal/screens/fee_charge_generation_screen.dart';
+import 'package:flexisuite_portal/screens/parameter_management_screen.dart';
 import 'package:flexisuite_portal/screens/ticket_management_screen.dart';
 import 'package:flexisuite_portal/screens/location_management_screen.dart';
-import 'package:flexisuite_portal/screens/user_approval_screen.dart'; // Importar la nueva pantalla
+import 'package:flexisuite_portal/screens/user_approval_screen.dart';
+import 'package:provider/provider.dart';
+import 'package:flexisuite_portal/providers/i18n_provider.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -100,6 +103,9 @@ class _MainScreenState extends State<MainScreen> {
     case 'cuota_validar': // Código de feature correcto para la validación de pagos
         screen = const BankValidationScreen();
         break;
+    case 'cuota_generar_cargo': // Nuevo caso para la generación de cargos de cuotas
+        screen = const FeeChargeGenerationScreen();
+        break;
     case 'manage_parameters': // Assuming a feature code for parameter management
         screen = const ParameterManagementScreen();
         break;
@@ -134,8 +140,6 @@ class _MainScreenState extends State<MainScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final user = AppState.currentUser;
-
     return Scaffold(
       appBar: AppBar(
         title: Text(_currentTitle),
@@ -182,7 +186,7 @@ class _MainScreenState extends State<MainScreen> {
                                 ),
                               ),
                             );
-                          }).toList(),
+                          }),
                       ],
                     ),
                   ),
@@ -235,8 +239,10 @@ class _MainScreenState extends State<MainScreen> {
                       ),
                       ..._features.where((feature) => feature['is_menu_item'] == true)
                       .map((feature) {
+                    final i18n = Provider.of<I18nProvider>(context, listen: false);
                     // Validar si icon_code_point es nulo y usar un ícono por defecto si es así.
-                    final featureName = (feature['feature_name'] as String?) ?? '';
+                    final description = (feature['description'] as String?) ?? (feature['feature_name'] as String?) ?? 'features.unknown';
+                    final featureName = i18n.t(description);
                     final iconCodePoint = feature['icon_code_point'] as int?;
                     IconData icon;
                     if (iconCodePoint != null) {
@@ -278,13 +284,22 @@ class _MainScreenState extends State<MainScreen> {
                     );
                       }),
                       const Divider(),
-                      ListTile(
-                        leading: const Icon(Icons.logout),
-                        title: const Text('Cerrar Sesión'),
-                        onTap: () async {
-                          await Supabase.instance.client.auth.signOut();
-                          AppState.currentUser = null;
-                          _navigateToLogin();
+                      Builder(
+                        builder: (context) {
+                          final i18n = Provider.of<I18nProvider>(context, listen: false);
+                          return ListTile(
+                            leading: const Icon(Icons.logout),
+                            title: Text(i18n.t('navigation.logout')),
+                            onTap: () async {
+                              // Limpiar datos de localStorage
+                              await StorageService.clearAll();
+                              // Limpiar datos de memoria
+                              AppState.currentUser = null;
+                              AppState.parameters = [];
+                              // Navegar al login
+                              _navigateToLogin();
+                            },
+                          );
                         },
                       ),
                     ],

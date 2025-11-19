@@ -1,0 +1,241 @@
+{
+  "_meta": {
+    "language": {
+      "code": "pt",
+      "name": "Portuguese",
+      "nativeName": "Português"
+    },
+    "version": "1.0.0"
+  },
+  "common": {
+    "accept": "Aceitar",
+    "cancel": "Cancelar",
+    "save": "Salvar",
+    "delete": "Excluir",
+    "edit": "Editar",
+    "close": "Fechar",
+    "confirm": "Confirmar",
+    "search": "Buscar",
+    "filter": "Filtrar",
+    "loading": "Carregando...",
+    "error": "Erro",
+    "success": "Sucesso",
+    "warning": "Aviso",
+    "info": "Informação",
+    "yes": "Sim",
+    "no": "Não",
+    "select": "Selecionar",
+    "selected": "Selecionado",
+    "actions": "Ações",
+    "details": "Detalhes",
+    "status": "Status",
+    "date": "Data",
+    "time": "Hora",
+    "name": "Nome",
+    "description": "Descrição",
+    "back": "Voltar",
+    "next": "Próximo",
+    "previous": "Anterior",
+    "finish": "Finalizar",
+    "required": "Obrigatório"
+  },
+  "login": {
+    "title": "Login - FlexiSuite Portal",
+    "email": "E-mail",
+    "password": "Senha",
+    "button": "Entrar",
+    "forgotPassword": "Esqueceu sua senha?",
+    "selectLanguage": "Selecionar idioma",
+    "errors": {
+      "invalidCredentials": "Credenciais inválidas",
+      "emptyFields": "Por favor, preencha todos os campos",
+      "serverError": "Erro do servidor. Tente novamente mais tarde",
+      "noProfiles": "Nenhum perfil encontrado para este usuário"
+    },
+    "success": {
+      "welcome": "Bem-vindo, {name}!"
+    },
+    "selectProfile": "Selecionar perfil",
+    "role": "Função",
+    "organization": "Organização"
+  },
+  "dashboard": {
+    "title": "Painel de Controle",
+    "welcome": "Bem-vindo ao FlexiSuite Portal",
+    "securityTokens": {
+      "title": "Tokens de Segurança",
+      "noTokens": "Nenhum token ativo",
+      "visitor": "Visitante",
+      "resident": "Residente",
+      "employee": "Funcionário",
+      "vehicle": "Veículo",
+      "registerEntry": "Registrar Entrada",
+      "tokenCode": "Código: {code}",
+      "validUntil": "Válido até: {date}",
+      "location": "Local: {location}",
+      "errors": {
+        "loadFailed": "Falha ao carregar tokens"
+      },
+      "success": {
+        "entryRegistered": "Entrada registrada com sucesso"
+      }
+    }
+  },
+  "userApproval": {
+    "title": "Aprovar Usuários",
+    "pendingUsers": "Usuários Pendentes",
+    "noPendingUsers": "Nenhum usuário pendente de aprovação",
+    "userName": "Nome",
+    "userEmail": "E-mail",
+    "approveButton": "Aprovar",
+    "rejectButton": "Rejeitar",
+    "selectLocation": "Selecionar Local",
+    "locationDialog": {
+      "title": "Selecionar Local",
+      "searchPlaceholder": "Buscar local...",
+      "noLocations": "Nenhum local disponível",
+      "selected": "Local selecionado: {location}"
+    },
+    "errors": {
+      "loadFailed": "Falha ao carregar usuários pendentes",
+      "approveFailed": "Falha ao aprovar usuário",
+      "noLocationSelected": "Você deve selecionar um local",
+      "rejectFailed": "Falha ao rejeitar usuário"
+    },
+    "success": {
+      "userApproved": "Usuário aprovado com sucesso",
+      "userRejected": "Usuário rejeitado"
+    }
+  },
+  "navigation": {
+    "home": "Início",
+    "dashboard": "Painel",
+    "security": "Segurança",
+    "users": "Usuários",
+    "locations": "Locais",
+    "reports": "Relatórios",
+    "settings": "Configurações",
+    "logout": "Sair"
+  },
+  "errors": {
+    "network": "Erro de conexão. Verifique sua internet",
+    "unauthorized": "Você não tem permissão para realizar esta ação",
+    "sessionExpired": "Sua sessão expirou. Por favor, faça login novamente",
+    "unknown": "Ocorreu um erro inesperado",
+    "validation": {
+      "required": "Este campo é obrigatório",
+      "email": "Digite um e-mail válido",
+      "minLength": "Mínimo {min} caracteres",
+      "maxLength": "Máximo {max} caracteres"
+    }
+  },
+  "messages": {
+    "confirmDelete": "Tem certeza de que deseja excluir este item?",
+    "unsavedChanges": "Você tem alterações não salvas. Deseja continuar?",
+    "operationCancelled": "Operação cancelada",
+    "noDataAvailable": "Nenhum dado disponível"
+  },
+  "features": {
+    "reportPayments": "Reportar Pagamentos",
+    "amenityReservations": "Reservas de Comodidades",
+    "organizationSetup": "Módulo de Inicialização da Organização",
+    "commentIncidents": "Comentar Incidentes",
+    "systemNotifications": "Notificações do Sistema",
+    "userAssignment": "Atribuição de Usuários da Organização",
+    "adminDashboard": "Painel administrativo",
+    "closeTickets": "Fechar tickets",
+    "createToken": "Criar Token",
+    "manageLocations": "Gestão de Localizações",
+    "communityEvents": "Eventos Comunitários",
+    "createIncident": "Criar Ticket de Incidente",
+    "validatePayments": "Validar Pagamentos Bancários",
+    "securityDashboard": "Painel de segurança",
+    "residentApp": "Aplicação de Residentes",
+    "customFeatures": "Personalizações da aplicação",
+    "barrierIntegration": "Integração com cancela veicular",
+    "adminPortal": "Portal Web de Administração",
+    "remoteSupport": "Suporte técnico remoto ilimitado",
+    "gateApp": "App móvel de Portaria",
+    "tokenAccess": "Tokens para eventos",
+    "cameraIntegration": "Integração com câmeras",
+    "customBranding": "Personalização de marca",
+    "adFree": "Livre de anúncios",
+    "paymentHistory": "Histórico de pagamentos",
+    "ticketList": "Lista de tickets",
+    "securityProfile": "Perfil de segurança",
+    "markTokenUsed": "Marcar token como usado",
+    "residentList": "Lista de Residentes",
+    "assignTickets": "Atribuir tickets",
+    "adminTicketList": "Tickets de administração",
+    "manageTickets": "Gestão de Incidentes",
+    "eventToken": "Token para eventos",
+    "residentProfile": "Perfil de Residente",
+    "adminProfile": "Perfil de administrador",
+    "short": {
+      "payments": "Pagamentos",
+      "reservations": "Reservas",
+      "messages": "Mensagens",
+      "accesses": "Acessos",
+      "events": "Eventos",
+      "incident": "Incidente"
+    },
+    "modules": {
+      "payments": "Taxas",
+      "amenities": "Comodidades",
+      "profile": "Perfil",
+      "tickets": "Tickets",
+      "menu": "Menu",
+      "tokens": "Tokens",
+      "owner": "Proprietário",
+      "communityEvents": "Eventos Comunitários",
+      "dashboard": "Painel"
+    },
+    "locked": {
+      "amenityReservations": {
+        "title": "✨ Seu evento, seu espaço, seu App",
+        "body": "Imagine reservar o salão para seu aniversário ou a piscina para uma reunião familiar, e dar aos seus convidados um token especial único que abre as portas para eles. Zero papelada, zero complicações: tudo pelo App, com acesso inteligente e organizado.",
+        "cta": "🔑 Eu quero este benefício"
+      },
+      "notifications": {
+        "title": "🔔 Sua Comunidade, Sempre Alerta",
+        "body": "Receba avisos importantes de segurança, incidentes e lembretes instantaneamente. Mantenha-se informado e aja a tempo para proteger sua casa e sua família.",
+        "cta": "⚡ Verificar notificações"
+      },
+      "communityEvents": {
+        "title": "✨ Eventos organizados e memoráveis!",
+        "body": "Planeje e coordene atividades: reuniões, procissões, torneios esportivos ou eventos culturais. Atribua funções, controle a presença com tokens digitais e acompanhe tudo em tempo real.",
+        "cta": "🔑 Descubra como começar!"
+      }
+    }
+  },
+  "feeChargeGeneration": {
+    "title": "Geração de Cobranças de Taxas",
+    "activeAssignments": "Atribuições Ativas",
+    "searchPlaceholder": "Pesquisar por residente, localização ou taxa...",
+    "noActiveAssignments": "Nenhuma atribuição ativa",
+    "selectAssignmentToView": "Selecione uma atribuição para ver detalhes",
+    "assignmentDetails": "Detalhes da Atribuição",
+    "resident": "Residente",
+    "email": "E-mail",
+    "location": "Localização",
+    "address": "Endereço",
+    "feeName": "Taxa",
+    "amount": "Valor",
+    "chargeDay": "Dia de Cobrança",
+    "recurring": "Recorrente",
+    "validFrom": "Válido A Partir De",
+    "validTo": "Válido Até",
+    "notSpecified": "Não especificado",
+    "indefinite": "Indefinido",
+    "unknownLocation": "Localização desconhecida",
+    "notAvailable": "Não disponível",
+    "generated": "Gerado",
+    "chargeAlreadyGenerated": "A cobrança para este mês já foi gerada",
+    "month": "Mês",
+    "selectMonth": "Selecionar mês",
+    "refresh": "Atualizar",
+    "generateCharges": "Gerar Cobranças",
+    "generating": "Gerando...",
+    "selectGenerationMonth": "Selecione o mês para gerar cobranças"
+  }
+}

@@ -4,7 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/app_state.dart';
 
 class BankValidationScreen extends StatefulWidget {
-  const BankValidationScreen({Key? key}) : super(key: key);
+  const BankValidationScreen({super.key});
 
   @override
   _BankValidationScreenState createState() => _BankValidationScreenState();
